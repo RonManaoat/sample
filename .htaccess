@@ -1,0 +1,30 @@
+# CivicLens Apache Configuration
+
+Options -Indexes
+
+# Deny direct HTTP access to .env.php (return 403)
+<Files ".env.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Deny direct HTTP access to /cache/ directory (return 403)
+# Note: <Directory> is not allowed in .htaccess context.
+# Cache blocking is handled via RewriteRule below.
+
+# Route requests for non-existent files/directories to 404.php with HTTP 404
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /civiclens/
+
+    # Block direct access to /cache/ via rewrite as well
+    RewriteRule ^cache(/.*)?$ - [F,L]
+
+    # Route missing files/directories to 404.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ 404.php [L]
+</IfModule>
+
+# Return 404 status when 404.php handles the request
+ErrorDocument 404 /civiclens/404.php
